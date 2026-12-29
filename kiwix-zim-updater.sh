@@ -47,7 +47,7 @@ FORCE_FETCH_INDEX=0
 DOWNLOAD_METHOD=1 # 1: web 2: torrent
 # sort of a default, will be overwritten when the library is parsed. Set here to what it probably will be
 BaseURL="https://lb.download.kiwix.org/zim/"
-CatalogURL="https://opds.library.kiwix.org/catalog/v2/entries?count=-1"
+CatalogURL="https://opds.library.kiwix.org/catalog/v3/entries?count=-1"
 ZIMPath=""
 
 RED_REGULAR="\033[0;31m"
@@ -88,7 +88,7 @@ master_scrape() {
     # both write the file timestamp to the index file and save all of the links to RawLibrary.
     # Lets defer touching the index until we have actually fetched it
     RawLibrary="$(wget --show-progress -q -O - "$CatalogURL")"
-    RawLibrary="$(echo "$RawLibrary" | tee --output-error=warn-nopipe >(grep -ioP "(?<=<updated>)\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?=Z</updated>)" | head -1 > kiwix-index) | grep -i 'application/x-zim' | grep -ioP "^\s+\K.*$")"
+    RawLibrary="$(echo "$RawLibrary" | tee --output-error=warn-nopipe >(grep -ioP "(?<=<updated>)\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?=Z</updated>)" | head -1 > kiwix-index) | grep -i 'application/metalink4+xml' | grep -ioP "^\s+\K.*$")"
     echo "$RawLibrary" >> kiwix-index
   else
     RawLibrary=$(grep -i '<link rel' < kiwix-index)
